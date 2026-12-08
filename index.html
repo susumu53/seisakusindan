@@ -1,0 +1,239 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>政策診断シート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 設計: 左に採点、右に診断。判定は色ではなく文字と帯の長さで読む */
+:root{--bg:#f6f7f5;--panel:#fff;--fg:#1d2420;--sub:#5d6862;--line:#dde2de;--accent:#1f6f5c;--accent-t:#e3f1ec;--good:#2f7d4f;--warn:#b7791f;--bad:#b83a3a;--bad-t:#f8e6e4;--warn-t:#f8efdc;--good-t:#e2f1e7;--unk:#6b6f8a;--unk-t:#e9eaf2;--font:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--panel:#1a211e;--fg:#e8ece9;--sub:#9aa7a0;--line:#2b3531;--accent:#5fc3a5;--accent-t:#1c3029;--good:#6fcf92;--warn:#e0b05a;--bad:#ee8a82;--bad-t:#3a2220;--warn-t:#37301d;--good-t:#1d3326;--unk:#a3a7c4;--unk-t:#26283a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--panel:#1a211e;--fg:#e8ece9;--sub:#9aa7a0;--line:#2b3531;--accent:#5fc3a5;--accent-t:#1c3029;--good:#6fcf92;--warn:#e0b05a;--bad:#ee8a82;--bad-t:#3a2220;--warn-t:#37301d;--good-t:#1d3326;--unk:#a3a7c4;--unk-t:#26283a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.7;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 16px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.bar input[type=text]{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:inherit}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:7px 12px;border-radius:6px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:860px){.side{position:static}}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.verdict{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.v-good{background:var(--good-t);color:var(--good)}.v-warn{background:var(--warn-t);color:var(--warn)}.v-bad{background:var(--bad-t);color:var(--bad)}.v-unk{background:var(--unk-t);color:var(--unk)}
+.note{color:var(--sub);font-size:12.5px;margin:6px 0 0}
+.axis-row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9em;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:5px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+h2{font-size:15px;margin:0 0 8px}
+.axis-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:20px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.axis-h h2{margin:0}
+.item{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--panel)}
+.q{display:flex;justify-content:space-between;gap:10px;font-weight:500}
+.w{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{padding:4px 10px;font-size:13px}
+.seg button[aria-pressed=true]{color:#fff;border-color:transparent}
+.seg .s-f[aria-pressed=true]{background:var(--good)}.seg .s-p[aria-pressed=true]{background:var(--warn)}.seg .s-n[aria-pressed=true]{background:var(--bad)}.seg .s-u[aria-pressed=true]{background:var(--unk)}
+.crit{font-size:12.5px;color:var(--sub);display:grid;gap:2px;margin:4px 0}
+.crit span b{color:var(--fg);font-weight:500}
+textarea{width:100%;min-height:34px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;resize:vertical}
+ol.fix{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol.fix li{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.loss{float:right;font-weight:700;color:var(--bad);font-variant-numeric:tabular-nums}
+.act{display:block;margin-top:4px;color:var(--fg)}
+.tag{font-size:12px;color:var(--sub)}
+.unkli{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.empty{color:var(--sub)}
+.rng{position:relative}.rng .hi,.rng .lo{position:absolute;left:0;top:0;height:100%;border-radius:5px}
+.rng .hi{background:var(--accent);opacity:.3}.rng .lo{background:var(--accent)}
+.rng i{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--fg);opacity:.35}
+#rng{height:12px;margin-top:10px}
+.hi-n{font-size:22px;font-variant-numeric:tabular-nums;color:var(--sub)}
+.seg .s-x[aria-pressed=true]{background:var(--sub)}
+.legend{font-size:12.5px;color:var(--sub);margin:0 0 14px;max-width:70ch}
+</style>
+<div class="wrap">
+<h1>政策診断シート</h1>
+<p class="lead">国の政策、自治体の政策、企業の事業に使える6つの問いと30の小項目で採点します。点が低い理由は、失点の多い項目と、その改善策として表示されます。</p>
+<p class="legend">各項目は「完全・一部・なし・未確認・該当なし」から選びます。未確認は、0点の場合と満点の場合の両方で計算し、点と判定を幅で示します。該当なしは、事業の性質上成り立たない項目で、分母から除いて100点に換算します(理由をメモに残してください)。</p>
+<div class="bar">
+<input type="text" id="title" placeholder="診断する対象の名前(例:自治体の人材育成補助)" aria-label="診断する対象の名前">
+<button id="p-cj">例:クールジャパン機構(事後)</button>
+<button id="p-js">例:日本版SBIR(暫定)</button>
+<button id="p-us">例:米国SBIR(補正)</button>
+<button id="p-blank">すべて未確認にする</button>
+<button id="copy">結果をコピー</button>
+</div>
+<div class="grid">
+<main id="items"></main>
+<aside class="side">
+<section class="card" aria-live="polite">
+<div class="score"><b id="total">0</b><span id="hi" class="hi-n"></span><span>/ 100点</span><span id="verdict" class="verdict"></span></div>
+<p class="note" id="vnote"></p>
+<div class="track rng" id="rng" aria-hidden="true"><div class="hi"></div><div class="lo"></div><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>
+<p class="note" id="rnote"></p>
+<div id="axes"></div>
+</section>
+<section class="card"><h2>改善の優先順位(失点の大きい順)</h2><ol class="fix" id="fix"></ol></section>
+<section class="card"><h2>まず確認すること(未確認の項目)</h2><div id="unk"></div><p class="note" id="nal"></p></section>
+</aside>
+</div>
+</div>
+<script>
+const AX=[
+{n:"① 狙い",w:15,d:"何をどれだけ良くしたいのかが測れる形で決まっているか"},
+{n:"② 追加性",w:20,d:"その支援がなければ起きなかったことか"},
+{n:"③ 還元",w:20,d:"成果が作り手・担い手に届く仕組みか"},
+{n:"④ 自立",w:15,d:"支援が終わっても続くか"},
+{n:"⑤ 効率",w:15,d:"入れた額に見合う成果が出ているか"},
+{n:"⑥ 規律と開放",w:15,d:"集中や固定化を防ぎ、新規に開かれているか"}];
+// [id, 軸, 配点, 問い, 完全, 一部, なし, 改善策]
+const IT=[
+["1-1",0,4,"成果指標は、担い手の成果(所得・粗利・継続率)で定義されているか","担い手の所得・粗利・継続率などを成果指標にしている","件数・金額・イベント数などの活動量が中心で、成果指標が一部ある","成果指標がない、または活動量だけ","成果指標を「投入額」「件数」から「担い手の所得・粗利・継続率」に置き換える"],
+["1-2",0,3,"開始前の基準値(ベースライン)を測ったか","開始前の数値を、成果指標ごとに記録している","一部の指標だけ、または概算である","測っていない","開始前に現状値を測る。過去データから再構成できるものは今すぐ作る"],
+["1-3",0,3,"数値目標と期限があるか","成果指標ごとに数値と期限がある","目標はあるが、数値か期限のどちらかがない","目標がない","指標ごとに「いつまでに、いくつ」を書き、公表する"],
+["1-4",0,3,"データを定期的に集め、公表しているか","年1回以上、集計して外部に公表している","集めているが非公表、または不定期","集めていない","担い手から集める項目を決め、年次で公表する"],
+["1-5",0,2,"対象者と、何が変わるかが具体的に決まっているか","対象(誰)と変化(何がどう変わる)が文書化されている","対象か変化のどちらかが曖昧","どちらも曖昧","対象を絞り、「誰の何が変わるか」を1文で書く"],
+["2-1",1,5,"支援なしでは起きない理由(市場の失敗)を説明しているか","民間では進まない理由が、根拠つきで説明されている","理由はあるが根拠が弱い","理由がない","民間が投資しない理由(回収が遅い、担保がない等)を示し、示せない分野は対象から外す"],
+["2-2",1,4,"申請時に、支援あり・なしの計画を比べているか","申請者に「支援がなくても実施するか」を問い、比較を提出させている","聞いているが形式的","聞いていない","申請書に「支援なしの場合の計画」欄を設ける"],
+["2-3",1,5,"効果を対照群または前後比較で検証したか","対照群(受けていない相手)との比較で検証している","開始前後の比較のみ","検証していない","受けた者と受けなかった者の結果を比べる設計を最初から入れる"],
+["2-4",1,3,"支援なしで成り立つ事業を除く基準があるか","除外基準が明文化され、運用されている","基準はあるが運用が曖昧","基準がない","黒字見込みの大手・既存ヒット事業を除外する基準を置く"],
+["2-5",1,3,"他の公的支援との重複を確認しているか","他制度との重複を確認し、記録している","自己申告のみ","確認していない","他省庁・自治体の支援との重複を照合する"],
+["3-1",2,6,"成果が担い手に戻る条件があるか(収益配分・権利共有・還元)","契約や要件で、担い手への配分や権利共有を定めている","努力義務、または一部の案件だけ","条件がない","支援の要件に、収益の一部配分や権利の共有を入れる"],
+["3-2",2,4,"担い手の取り分(粗利・報酬)を測っているか","担い手の粗利や報酬の水準を測り、公表している","一部の案件だけ測っている","測っていない","案件ごとに担い手の取り分を集計する"],
+["3-3",2,4,"支援が制作・現場に届く割合はどれか(流通・事務を除く)","制作・現場への配分が多数を占めると確認できる","配分は一部、または割合が不明確","ほとんど届かない","配分を「制作」「流通」「事務」に分けて集計し、現場への比率を目標にする"],
+["3-4",2,3,"回収した資金を再投資しているか","回収分を次の支援に回すルールがある","一部だけ再投資している","ルールがない","回収金の使途を定め、再投資に回す"],
+["3-5",2,3,"取引の公平性(下請け構造)を確認しているか","支払条件・契約を確認し、是正の仕組みがある","問題が出たときだけ対応","確認していない","支払遅延・買いたたきの点検を要件にする"],
+["4-1",3,3,"出口(終了の形)を事前に決めているか","終了の形と時期が、開始時に定められている","出口はあるが時期や条件が曖昧","決まっていない","開始時に「いつ、どんな形で終えるか」を定める"],
+["4-2",3,4,"支援終了後も事業が続く見通しや証拠があるか","終了後の収益計画と実績の裏づけがある","見通しはあるが裏づけが弱い","見通しがない","終了後の収益計画を提出させ、実績で裏づける"],
+["4-3",3,2,"支援の逓減・打ち切り条件があるか","年次で減らす、または打ち切る条件がある","条件はあるが運用されていない","条件がない","支援額を年次で逓減させる設計にする"],
+["4-4",3,3,"終了後も追跡しているか","終了後2年以上、状況を追跡している","一部だけ、または短期","追跡していない","終了後も年次で状況を確認する"],
+["4-5",3,3,"民間資金や他社への波及があるか","民間資金の呼び込み額や他社への波及を測り、確認できている","一部で確認できる","確認できない","民間からの資金や追随する他社の数を測る"],
+["5-1",4,3,"運営費の比率に上限があり、実績が収まっているか","上限があり、実績が内に収まっている","上限はないが実績は把握している","把握していない","運営費の比率を測り、上限を置く"],
+["5-2",4,2,"投入あたりの成果(回収率・ROI)を測っているか","投入あたりの成果を測り、公表している","一部だけ、または非公表","測っていない","回収率やROIを案件・分野別に測る"],
+["5-3",4,7,"実際の成果は、投入額を上回っているか","回収・成果が投入額以上(回収率100%以上)","投入額の50〜100%","投入額の50%未満","回収率の低い分野から投入を減らし、高い分野へ移す"],
+["5-4",4,3,"申請者の事務負担は小さいか","申請・報告が簡素で、小規模でも使える","負担は大きいが対応できる","負担が大きく、小規模事業者が使えない","申請書類と報告を減らし、小規模向けの簡易枠を作る"],
+["6-1",5,3,"1案件あたりの上限と、集中の上限があるか","案件上限と、特定先への集中上限がある","どちらか一方だけ","どちらもない","1案件・1社あたりの上限額を設ける"],
+["6-2",5,2,"少額・多数でリスクを分散しているか","小口の案件を多数採択している","一部だけ小口","大口の少数案件に偏っている","大口案件の一部を、小口の複数案件に振り替える"],
+["6-3",5,3,"目標未達なら止める基準があるか","基準が明文化され、実際に打ち切った実績がある","基準はあるが、打ち切った実績がない","基準がない","未達の場合の停止・縮小基準を事前に決める"],
+["6-4",5,2,"責任を負う主体が一つに明確か","責任主体が一つで、成果への責任が明確","複数の主体で分担している","責任主体が曖昧","成果への責任者を一つに定め、公表する"],
+["6-5",5,3,"実績のない新規にも使える枠があるか","実績不問の枠があり、採択実績がある","枠はあるが採択が少ない","実績が要件になっている","実績不問の新規枠を設け、採択数を公表する"],
+["6-6",5,2,"選考基準・結果・受給者を公表しているか","基準・結果・受給者をすべて公表している","一部だけ公表","公表していない","選考基準と採択結果、受給者を公表する"]
+];
+// 順序は IT と同じ。f=完全 p=一部 n=なし u=未確認
+const PRE="nufpn"+"punpu"+"nnpun"+"fpnpf"+"pfpu"+"nnpnup";
+</script>
+<script>
+const MUL={f:1,p:.5,n:0,u:0,x:0},LAB={f:"完全",p:"一部",n:"なし",u:"未確認",x:"該当なし"};
+const $=id=>document.getElementById(id);
+const S={};const N={};IT.forEach(r=>{S[r[0]]="u";N[r[0]]=""});
+const r1=x=>Math.round(x*10)/10;
+const BAND=[[80,"v-good","拡大","目的に沿って成果が出ています。成功の条件を保ったまま広げられます。"],[60,"v-warn","条件つきで継続","失点の大きい項目を直すことを条件に続けます。"],[40,"v-warn","縮小・再設計","このままの規模で続けると、損失が積み上がるおそれがあります。"],[0,"v-bad","停止","現在の設計では、投入に見合う成果が確認できません。"]];
+const STOP={cls:"v-bad",label:"停止・再設計",note:"追加性(②)か規律と開放(⑥)が0点です。合計点にかかわらず、止めて作り直す対象です。"};
+
+function calc(){
+  const lo=AX.map(()=>0),hi=AX.map(()=>0),app=AX.map(()=>0),unkW=[],naW=[],loss=[];
+  let unkSum=0,naSum=0;
+  IT.forEach(r=>{
+    const [id,a,w]=r,s=S[id];
+    if(s==="x"){naSum+=w;naW.push(r);return}
+    app[a]+=w;
+    if(s==="u"){unkW.push(r);unkSum+=w;hi[a]+=w;return}
+    lo[a]+=w*MUL[s];hi[a]+=w*MUL[s];
+    if(s!=="f")loss.push({r,l:w*(1-MUL[s]),s});
+  });
+  const W=100-naSum,sum=a=>a.reduce((x,y)=>x+y,0);
+  const norm=e=>W>0?e/W*100:0;
+  return {lo,hi,app,unkW,naW,loss,unkSum,naSum,W,low:norm(sum(lo)),high:norm(sum(hi))};
+}
+function judge(score,ax,app){
+  if([1,5].some(i=>app[i]>0&&ax[i]===0))return STOP;
+  const b=BAND.find(b=>score>=b[0]);
+  return {cls:b[1],label:b[2],note:b[3]};
+}
+function verdict(c){
+  const a=judge(c.low,c.lo,c.app),b=judge(c.high,c.hi,c.app);
+  if(c.unkSum>=40)return{cls:"v-unk",label:"判定保留:まず測る",note:"未確認の項目の配点が"+c.unkSum+"点分あります。下の「まず確認すること」から埋めてください。"};
+  if(a.label===b.label)return a;
+  return{cls:"v-unk",label:a.label+" 〜 "+b.label,note:"未確認が"+c.unkSum+"点分あるため、判定は幅で示します。確認すると決まります。"};
+}
+function render(){
+  const c=calc(),v=verdict(c),same=Math.abs(c.high-c.low)<0.05;
+  $("total").textContent=r1(c.low);
+  $("hi").textContent=same?"":"〜 "+r1(c.high);
+  const ve=$("verdict");ve.textContent=v.label;ve.className="verdict "+v.cls;
+  $("vnote").textContent=v.note;
+  $("rng").querySelector(".lo").style.width=c.low+"%";
+  $("rng").querySelector(".hi").style.width=c.high+"%";
+  $("rnote").textContent=(same?"":"左の値は未確認を0点、右の値は満点とした場合です。")+(c.naSum?"該当なし"+c.naSum+"点分を除き、"+c.W+"点満点を100点に換算しています。":"");
+  $("axes").innerHTML=AX.map((a,i)=>{
+    if(!c.app[i])return `<div class="axis-row"><span>${a.n}</span><span class="tag">該当なし</span><span class="num"></span></div>`;
+    const d=c.hi[i]-c.lo[i]>0.05;
+    return `<div class="axis-row"><span>${a.n}</span><div class="track rng"><div class="hi" style="width:${c.hi[i]/c.app[i]*100}%"></div><div class="lo" style="width:${c.lo[i]/c.app[i]*100}%"></div></div><span class="num">${r1(c.lo[i])}${d?"〜"+r1(c.hi[i]):""} / ${c.app[i]}</span></div>`}).join("");
+  const L=c.loss.sort((a,b)=>b.l-a.l).slice(0,8);
+  $("fix").innerHTML=L.length?L.map(x=>`<li><span class="loss">−${r1(x.l)}点</span><span class="tag">${x.r[0]} ${AX[x.r[1]].n}(${LAB[x.s]})</span><b style="display:block">${x.r[3]}</b><span class="act">→ ${x.r[7]}</span></li>`).join(""):'<li class="empty">失点のある項目はありません。未確認の項目を埋めてください。</li>';
+  $("unk").innerHTML=c.unkW.length?c.unkW.slice().sort((a,b)=>b[2]-a[2]).map(r=>`<div class="unkli"><span>${r[0]} ${r[3]}</span><span class="w">${r[2]}点</span></div>`).join(""):'<span class="empty">未確認の項目はありません。</span>';
+  $("nal").textContent=c.naW.length?"該当なし: "+c.naW.map(r=>r[0]).join("、"):"";
+  save();
+}
+function build(){
+  let h="";
+  AX.forEach((a,i)=>{
+    h+=`<div class="axis-h"><h2>${a.n}</h2><span class="w">${a.w}点</span></div><p class="note" style="margin:-2px 0 8px">${a.d}</p>`;
+    IT.filter(r=>r[1]===i).forEach(r=>{
+      h+=`<div class="item" data-id="${r[0]}"><div class="q"><span>${r[0]} ${r[3]}</span><span class="w">${r[2]}点</span></div>
+<div class="seg" role="group" aria-label="${r[0]}の評価">${["f","p","n","u","x"].map(k=>`<button class="s-${k}" data-k="${k}" aria-pressed="false">${LAB[k]}</button>`).join("")}</div>
+<div class="crit"><span><b>完全(${r[2]}点):</b> ${r[4]}</span><span><b>一部(${r1(r[2]/2)}点):</b> ${r[5]}</span><span><b>なし(0点):</b> ${r[6]}</span></div>
+<textarea placeholder="根拠・出典メモ(該当なしの場合は理由)" aria-label="${r[0]}のメモ"></textarea></div>`;
+    });
+  });
+  $("items").innerHTML=h;
+  $("items").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-k]");if(!b)return;
+    S[b.closest(".item").dataset.id]=b.dataset.k;sync();render();
+  });
+  $("items").addEventListener("input",e=>{
+    if(e.target.tagName==="TEXTAREA"){N[e.target.closest(".item").dataset.id]=e.target.value;save()}
+  });
+}
+function sync(){
+  document.querySelectorAll(".item").forEach(el=>{
+    const id=el.dataset.id;
+    el.querySelectorAll("button[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===S[id]));
+    const ta=el.querySelector("textarea");if(ta.value!==N[id])ta.value=N[id];
+  });
+}
+function save(){try{localStorage.setItem("seisaku-shindan",JSON.stringify({t:$("title").value,S,N}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("seisaku-shindan")||"null");if(d){$("title").value=d.t||"";Object.assign(S,d.S||{});Object.assign(N,d.N||{})}}catch(e){}}
+function presetN(str,title,notes){IT.forEach((r,i)=>{S[r[0]]=str[i];N[r[0]]=(notes&&notes[i])||""});$("title").value=title;sync();render()}
+const JN=["方針の指標は支出目標額(令和8年度は約1,444億円)が中心。アウトカムは定期分析とあるが、数値目標は確認できず","基準値は確認できず","支出目標額は年度で明示。事業化率・売上などの目標は記載なし","支出実績は毎年公表。成果(上場7社、調達2,873億円)は調査時点の集計","対象は研究開発型スタートアップ等、変化は社会実装・事業化","趣旨は示すが、民間で進まない根拠の定量的な説明は未確認","申請時の支援なし比較は確認できず","採択者への追跡調査のみ(90社中76社が調達)。不採択者や採択ライン近傍との比較は確認できず","対象は中小企業者・個人に限定","申請・成果情報を府省庁間で共有。重複照合の規定は未確認","委託費は日本版バイ・ドールを原則適用。補助金は記載なし","資金調達額は集計。担い手の取り分は未確認","事業者へ直接交付。運営支援法人の委託費上限は配分目安の約4〜8%","該当なし:補助・委託型のため、回収金の再投資は成り立たない","未確認","フェーズ1→2→3→事業化の段階制、終了時審査、政府調達への接続","採択後の資金調達は90社中76社(内閣府調査)。選択・回答の偏りあり","移行時審査と、テーマごとのステージゲート(フェーズ3)","上場数・調達額を集計。継続追跡の仕組みは記載なし","採択者の調達は2,873億円。因果は未検証","運営支援法人の委託費に上限(宇宙は556億円に対し20億円など)。実績は未確認","資金調達額は集計。投入あたりの比較は未確認","純成果の算定は確認できず","年複数回公募の努力義務はあるが、事務負担の実測は未確認","規模の目安はあるが、企業別の応募数上限は記載なし","令和6年度当初は1,513件(約940億円)。一方フェーズ3は119件で2,060億円","段階移行時とステージゲートで審査。打ち切り実績は未確認","内閣府が司令塔だが、支出は9府省庁に分散","個人・設立年数の浅い事業者も対象。採択実績の内訳は未確認","公募要領で基準を公開。採択結果の公表は指針に規定なし(NEDOは公表)"];
+const USN=[""].concat(Array(29).fill(""));USN[0]="他の項目は添付の採点を引用(未検証)";USN[7]="Howell(2017)は採択ライン前後の比較(DOEのみ)。他機関はNASEMの評価に依拠(未検証)";USN[13]="該当なし:非希薄化の助成のため、回収金の再投資は成り立たない";USN[22]="後続の国防資金は政府調達で、純便益ではない。添付の『完全』を『一部』に補正";
+$("p-cj").onclick=()=>presetN(PRE,"クールジャパン機構(事後評価の例)",[]);
+$("p-js").onclick=()=>presetN("puppf"+"punfp"+"ppfxu"+"fpfpp"+"ppuu"+"pppppp","日本版SBIR制度(2026年12月・暫定)",JN);
+$("p-us").onclick=()=>presetN("fpfff"+"fpfff"+"fpfxp"+"fffff"+"ffpp"+"pfppff","米国SBIR/STTR(添付の採点を一部補正)",USN);
+$("p-blank").onclick=()=>{IT.forEach(r=>{S[r[0]]="u";N[r[0]]=""});$("title").value="";sync();render()};
+$("title").oninput=save;
+$("copy").onclick=()=>{
+  const c=calc(),v=verdict(c),same=Math.abs(c.high-c.low)<0.05;
+  let t=`【政策診断】${$("title").value||"(無題)"}\n合計 ${r1(c.low)}${same?"":"〜"+r1(c.high)}/100点 判定:${v.label}\n`;
+  if(c.naSum)t+=`(該当なし${c.naSum}点分を除き換算)\n`;
+  AX.forEach((a,i)=>t+=c.app[i]?`${a.n} ${r1(c.lo[i])}${c.hi[i]-c.lo[i]>0.05?"〜"+r1(c.hi[i]):""}/${c.app[i]}\n`:`${a.n} 該当なし\n`);
+  t+="\n改善の優先順位\n";
+  c.loss.sort((a,b)=>b.l-a.l).slice(0,8).forEach(x=>t+=`・${x.r[0]} −${r1(x.l)}点 ${x.r[3]}\n  → ${x.r[7]}\n`);
+  t+="\nまず確認すること\n";c.unkW.forEach(r=>t+=`・${r[0]} ${r[3]}(${r[2]}点)\n`);
+  if(c.naW.length)t+="\n該当なし: "+c.naW.map(r=>r[0]).join("、")+"\n";
+  const done=()=>{$("copy").textContent="コピーしました";setTimeout(()=>$("copy").textContent="結果をコピー",1500)};
+  const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();done()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+};
+build();load();sync();render();
+</script>
+
+</body></html>
